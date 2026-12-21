@@ -3,12 +3,11 @@ import { useState } from "react";
 import { shortcuts, CATEGORIES } from "./data/shortcuts";
 import type { FigmaShortcut } from "./data/shortcuts";
 
-type Platform = "mac" | "windows" | "linux";
+type Platform = "mac" | "windows";
 
 const PLATFORMS: { value: Platform; label: string }[] = [
   { value: "mac", label: "macOS" },
-  { value: "windows", label: "Win" },
-  { value: "linux", label: "Linux" },
+  { value: "windows", label: "Windows" },
 ];
 
 function getKeys(shortcut: FigmaShortcut, platform: Platform): string {
@@ -17,7 +16,8 @@ function getKeys(shortcut: FigmaShortcut, platform: Platform): string {
 
 export default function Command() {
   const { platform: defaultPlatform } = getPreferenceValues<Preferences.SearchShortcuts>();
-  const [platform, setPlatform] = useState<Platform>(defaultPlatform);
+  // Older versions offered "linux"; anything that isn't "mac" falls back to Windows key names.
+  const [platform, setPlatform] = useState<Platform>(defaultPlatform === "mac" ? "mac" : "windows");
 
   const platformDropdown = (
     <List.Dropdown tooltip="Select Platform" value={platform} onChange={(v) => setPlatform(v as Platform)}>
@@ -41,7 +41,7 @@ export default function Command() {
                 <List.Item
                   key={shortcut.id}
                   title={shortcut.action}
-                  keywords={shortcut.keywords}
+                  keywords={[shortcut.category, ...(shortcut.keywords ?? [])]}
                   accessories={[{ text: { value: keys, color: Color.SecondaryText } }]}
                   actions={
                     <ActionPanel>
